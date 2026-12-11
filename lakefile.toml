@@ -1,0 +1,6 @@
+name = "goedel-completeness-original"
+version = "0.1.0"
+defaultTargets = ["GoedelCompletenessOriginal"]
+
+[[lean_lib]]
+name = "GoedelCompletenessOriginal"
