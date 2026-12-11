@@ -1,12 +1,9 @@
-import GoedelCompletenessOriginal.NormalDeduction
+import GoedelCompletenessOriginal.UnaryDeduction
 
 namespace Goedel
 open Scoped
 
 variable {R V W D : Type} {arity : R → Nat}
-
-/-- Closed-theorem provability in classical first-order natural deduction. -/
-def Provable (p : Sentence arity) := ND [] (p.read (id : Empty → Empty))
 
 private def letters (arity : R → Nat) : Substitution arity arity :=
   fun r => .rel ⟨r,id⟩
@@ -29,7 +26,7 @@ private theorem closedTemplate (p : Normal arity Empty) (W : Type) :
 
 /-- Eliminate the auxiliary predicate letters and finite expansion steps from
 a certificate, producing an ordinary first-order deduction in the input signature. -/
-theorem ExpansionProof.toND {p : Sentence arity} (proof : ExpansionProof p) : Provable p := by
+theorem ExpansionProof.toND {p : Sentence arity} (proof : ExpansionProof p) : ND [] (p.read (id : Empty → Empty)) := by
   apply ND.raa
   apply ND.fresh
   let e : Empty → Unit ⊕ Empty := Empty.elim
@@ -67,15 +64,14 @@ theorem Formula.eval_read (p : Formula arity V) (I : Atom arity D → Prop) (e :
 /-- Gödel completeness for equality-free first-order relational sentences. -/
 theorem goedel_completeness (p : Sentence arity) : Valid p ↔ Provable p := by
   constructor
-  · exact fun hp => ((expansion_complete p).mp hp).toND
+  · exact fun hp => ((expansion_complete p).mp hp).toND.toDeduction
   · intro h D _ I
-    exact (p.eval_read I id (Empty.elim : Empty → D)).mp
-      (ND.sound h I Empty.elim (by simp))
+    exact Deduction.sound h I Empty.elim (by simp)
 
 theorem unprovable_has_countermodel (p : Sentence arity) (h : ¬ Provable p) :
     ∃ I : Atom arity Nat → Prop, ¬ p.eval I Empty.elim := by
   rcases proof_or_countermodel p with proof | model
-  · exact False.elim (h proof.toND)
+  · exact False.elim (h proof.toND.toDeduction)
   · exact model
 
 end Goedel
@@ -124,10 +120,11 @@ private theorem closeFree_deduction (p : Normal arity (Fin n)) (e : Fin n → W)
 /-- Every formula with a finite free-variable context is provable or fails
 under a particular assignment on the natural numbers. -/
 theorem open_proof_or_countermodel (p : Formula arity (Fin n)) :
-    ND [] (p.read id) ∨ ∃ (I : Atom arity Nat → Prop) (e : Fin n → Nat), ¬ p.eval I e := by
+    Deduction [] p ∨ ∃ (I : Atom arity Nat → Prop) (e : Fin n → Nat), ¬ p.eval I e := by
   let A := prenex p false
   rcases prefix_dichotomy (.bind 0 n A.blocks) (closeFree A) with r | ⟨I,h⟩
   · left
+    apply ND.toDeduction
     apply ND.raa
     apply ND.fresh
     let e : Fin n → Unit ⊕ Fin n := Sum.inr
@@ -141,13 +138,13 @@ theorem open_proof_or_countermodel (p : Formula arity (Fin n)) :
     exact .inr ⟨I,e,(prenex_correct p I e false).mp he⟩
 
 theorem open_completeness (p : Formula arity (Fin n)) :
-    (∀ (D : Type) [Nonempty D] (I : Atom arity D → Prop) e, p.eval I e) ↔ ND [] (p.read id) := by
+    ValidUnderAllAssignments p ↔ Deduction [] p := by
   constructor
   · intro valid
     rcases open_proof_or_countermodel p with hp | ⟨I,e,h⟩
     · exact hp
     · exact False.elim (h (valid Nat I e))
   · intro hp D _ I e
-    exact (p.eval_read I id e).mp (hp.sound I e (by simp))
+    exact hp.sound I e (by simp)
 
 end Goedel

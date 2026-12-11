@@ -86,11 +86,6 @@ theorem prefix_dichotomy {R : Type} {arity : R → Nat} (s : Blocks) (p : Matrix
 termination_by s.degree
 decreasing_by subst_vars; simp [Blocks.degree]
 
-abbrev Sentence (arity : R → Nat) := Formula arity Empty
-
-def Valid (p : Sentence arity) :=
-  ∀ (D : Type) [Nonempty D] (I : Atom arity D → Prop), p.eval I Empty.elim
-
 def closedMatrix (f : Normal arity Empty) :=
   f.body.map (Atom.rename (Sum.elim Empty.elim id))
 

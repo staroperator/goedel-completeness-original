@@ -4,8 +4,9 @@ namespace Goedel
 
 variable {R : Type} {arity : R → Nat}
 
-/-- First-order natural deduction with simultaneous quantification over a finite
-tuple. A fresh block occupies the left summand of the variable scope. -/
+/-- Auxiliary syntax for Gödel’s degree reduction, which manipulates a whole
+quantifier block at a time. The public language and deduction rules are in
+Specification.lean. UnaryDeduction.lean expands these blocks into those rules. -/
 inductive Expr (arity : R → Nat) : Type → Type 1
   | rel (a : Atom arity V) : Expr arity V
   | bot : Expr arity V

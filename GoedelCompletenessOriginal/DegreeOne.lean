@@ -1,15 +1,8 @@
+import GoedelCompletenessOriginal.Specification
 import GoedelCompletenessOriginal.Propositional
 
 namespace Goedel
 variable {R D : Type} {arity : R → Nat}
-
-/-- Relational atoms with an arity fixed by the predicate symbol. -/
-structure Atom (arity : R → Nat) (V : Type) where
-  rel : R
-  arg : Fin (arity rel) → V
-
-def Atom.rename (f : V → W) (a : Atom arity V) : Atom arity W :=
-  ⟨a.rel, f ∘ a.arg⟩
 
 abbrev Body (arity : R → Nat) (k m : Nat) :=
   Matrix (Atom arity (Fin k ⊕ Fin m))

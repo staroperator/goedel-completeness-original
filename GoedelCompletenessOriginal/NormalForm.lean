@@ -4,26 +4,6 @@ namespace Goedel
 
 variable {R D : Type} {arity : R → Nat}
 
-/-- Intrinsically scoped relational formulas. Under a binder, none is the
-bound variable and some v references the surrounding scope. -/
-inductive Formula (arity : R → Nat) : Type → Type 1
-  | atom (a : Atom arity V) : Formula arity V
-  | bot : Formula arity V
-  | neg (p : Formula arity V) : Formula arity V
-  | conj (p q : Formula arity V) : Formula arity V
-  | all (p : Formula arity (Option V)) : Formula arity V
-
-def Formula.ex (p : Formula arity (Option V)) := (Formula.all p.neg).neg
-
-abbrev bindVar (d : D) (e : V → D) : Option V → D := fun i => i.elim d e
-
-def Formula.eval (I : Atom arity D → Prop) : Formula arity V → (V → D) → Prop
-  | .atom a,e => I (a.rename e)
-  | .bot,_ => False
-  | .neg p,e => ¬ p.eval I e
-  | .conj p q,e => p.eval I e ∧ q.eval I e
-  | .all p,e => ∀ d, p.eval I (bindVar d e)
-
 namespace Blocks
 
 abbrev append : Blocks → Blocks → Blocks
